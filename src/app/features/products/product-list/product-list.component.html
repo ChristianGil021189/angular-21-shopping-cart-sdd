@@ -1,0 +1,136 @@
+<section class="catalog" aria-labelledby="products-title">
+  <h1 id="products-title">Productos disponibles</h1>
+
+  <ul class="product-grid">
+    @for (product of products; track product.id) {
+      <li class="product-card">
+        <h2 class="product-name">{{ product.name }}</h2>
+        
+        <div class="product-details">
+          <p class="product-price">
+            <strong>Precio:</strong> 
+            {{ product.price | currency:'COP':'symbol-narrow':'1.0-0' }}
+          </p>
+          
+          <p class="product-stock">
+            <strong>Stock total:</strong> {{ product.stock }} unidades
+          </p>
+          
+          <p class="product-available">
+            <strong>Stock disponible:</strong> 
+            {{ getAvailableStock(product) }} unidades
+          </p>
+
+          @if (getAvailableStock(product) === 0) {
+            <p class="stock-status stock-status--none">
+              Sin stock disponible
+            </p>
+          }
+        </div>
+
+        <div class="product-actions">
+          <button
+            *appIfStock="getAvailableStock(product)"
+            type="button"
+            class="btn btn--primary"
+            [attr.aria-label]="'Agregar ' + product.name + ' al carrito'"
+            [attr.aria-disabled]="getAvailableStock(product) === 0"
+            [disabled]="getAvailableStock(product) === 0"
+            (click)="addItem(product)"
+          >
+            Agregar al carrito
+          </button>
+
+          @if (product.stock === 0) {
+            <p class="stock-status stock-status--none">
+              Sin stock
+            </p>
+          }
+        </div>
+      </li>
+    }
+  </ul>
+</section>
+
+<section class="cart" aria-labelledby="cart-title">
+  <h1 id="cart-title">Carrito de compras</h1>
+
+  @if (cartService.cartItems().length === 0) {
+    <p class="cart-empty">El carrito está vacío.</p>
+  } @else {
+    <ul class="cart-items">
+      @for (item of cartService.cartItems(); track item.product.id) {
+        <li class="cart-item">
+          <div class="cart-item-info">
+            <h3 class="cart-item-name">{{ item.product.name }}</h3>
+            <p class="cart-item-price">
+              Precio unitario: 
+              {{ item.product.price | currency:'COP':'symbol-narrow':'1.0-0' }}
+            </p>
+          </div>
+
+          <div class="cart-item-controls">
+            <button
+              type="button"
+              class="btn btn--small"
+              [attr.aria-label]="'Disminuir cantidad de ' + item.product.name"
+              aria-disabled="false"
+              (click)="decreaseQuantity(item)"
+            >
+              -
+            </button>
+
+            <span class="cart-item-quantity" aria-label="Cantidad">
+              {{ item.quantity }}
+            </span>
+
+            <button
+              type="button"
+              class="btn btn--small"
+              [attr.aria-label]="'Incrementar cantidad de ' + item.product.name"
+              [attr.aria-disabled]="item.quantity >= item.product.stock"
+              [disabled]="item.quantity >= item.product.stock"
+              (click)="increaseQuantity(item)"
+            >
+              +
+            </button>
+
+            <button
+              type="button"
+              class="btn btn--danger btn--small"
+              [attr.aria-label]="'Eliminar ' + item.product.name + ' del carrito'"
+              aria-disabled="false"
+              (click)="removeItem(item.product.id)"
+            >
+              Eliminar
+            </button>
+          </div>
+
+          <p class="cart-item-subtotal">
+            <strong>Subtotal:</strong> 
+            {{ item.product.price * item.quantity | currency:'COP':'symbol-narrow':'1.0-0' }}
+          </p>
+        </li>
+      }
+    </ul>
+  }
+
+  <div 
+    class="cart-summary"
+    role="status"
+    aria-live="polite"
+    aria-atomic="true"
+  >
+    <h2>Resumen del carrito</h2>
+    
+    <p class="summary-line">
+      <span>Total de artículos:</span>
+      <strong>{{ cartService.totalItems() }}</strong>
+    </p>
+    
+    <p class="summary-line summary-total">
+      <span>Precio total:</span>
+      <strong>{{ cartService.totalPrice() | currency:'COP':'symbol-narrow':'1.0-0' }}</strong>
+    </p>
+  </div>
+</section>
